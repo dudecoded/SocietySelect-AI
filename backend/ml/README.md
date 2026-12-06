@@ -2,29 +2,33 @@
 
 This folder contains the machine-learning and NLP components used by SocietySelect AI.
 
-## Workstreams
+## Implemented NLP baseline
 
-**NLP and recommendation**
-- Resume text extraction
-- Skill extraction
-- Skill-to-requirement matching
-- Candidate recommendation and ranking
+The current API integration reuses the approach developed in the Kaggle notebooks:
 
-**Performance and risk modelling**
-- Student performance prediction
-- Probation risk monitoring
+1. **Resume parsing (Notebook 01):** PyMuPDF extracts selectable text from each PDF page, followed by minimal whitespace cleanup. Scanned/image-only PDFs are reported as unreadable; OCR is not implemented.
+2. **Skill extraction (Notebook 02):** a version-controlled phrase/alias dictionary detects canonical skills. This is a transparent dictionary baseline, not a trained NER model.
+3. **Skill matching (Notebooks 03 and 05):** canonicalized exact overlap is the active API baseline. Society requirements are illustrative and must be confirmed by mentors.
+4. **Recommendation:** candidates are ranked within each society by match percentage, exact match count, then student ID for deterministic tie-breaking.
 
-Keep each component independently testable. Agree on shared input/output schemas before connecting modules to the API.
+## Semantic matching status
 
-## Development order for NLP and recommendation
+Sentence Transformer experiments from Notebooks 04–06 remain research/evaluation work. The latest hybrid Notebook 05 run at its experimental 0.72 threshold produced zero semantic match pairs and no change from the exact baseline in the evaluated 100 student-society comparisons. Therefore semantic matching is not enabled in the API baseline. The manual review threshold analysis is preliminary and is not sufficient to claim a validated semantic model or a generally optimal threshold.
 
-1. Extract text from PDF resumes with PyMuPDF.
-2. Extract skills using a small, version-controlled skill vocabulary.
-3. Match skills against society requirements with transparent rules.
-4. Add Sentence Transformers and cosine similarity for semantic matching.
-5. Combine skill match with assessment data using documented weighted scoring.
-6. Evaluate results and expose stable functions through FastAPI.
+## API
+
+Start the API from the `backend/` directory:
+
+```powershell
+uvicorn app.main:app --reload
+```
+
+Interactive API documentation is available at `/docs`. See [the ML API contract](../../docs/ml-api-contract.md).
+
+## Scoring limitations
+
+The current recommendation score uses skill overlap only. Exam, interview, and probation-project scores are not included because validated assessment inputs and agreed weights have not yet been integrated. Recommendations are decision-support signals; mentors retain final selection authority.
 
 ## Data policy
 
-Do not commit real resumes or personal student data. Use synthetic examples or data with suitable licenses and consent. Record the source and limitations of every dataset.
+Do not commit real resumes or personal student data. Use synthetic examples or data with suitable licenses and consent. Keep local datasets outside Git and record the source and limitations of every dataset.
