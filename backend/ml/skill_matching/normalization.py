@@ -30,5 +30,5 @@ def parse_skill_list(value: object) -> list[str]:
         if text.startswith("[") and text.endswith("]"):
             text = text[1:-1]
         items = re.split(r"[,;|]", text)
-    return sorted({canonicalize_skill(str(item).strip().strip("'\\""))
+    return sorted({canonicalize_skill(str(item).strip().strip("'\""))
                    for item in items if str(item).strip()})
