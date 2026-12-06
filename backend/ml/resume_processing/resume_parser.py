@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Union
 
-import fitz
+import pymupdf as fitz
 
 
 def clean_resume_text(text: str) -> str:
